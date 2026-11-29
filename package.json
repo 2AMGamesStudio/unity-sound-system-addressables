@@ -1,0 +1,13 @@
+{
+  "name": "com.twoamgames.soundsystem.addressables",
+  "version": "1.0.0",
+  "displayName": "Sound System Addressables",
+  "description": "Optional Addressables integration for on-demand Sound System audio playback.",
+  "unity": "2023.1",
+  "license": "MIT",
+  "author": { "name": "2AM Games" },
+  "dependencies": {
+    "com.twoamgames.soundsystem": "1.0.0",
+    "com.unity.addressables": "1.21.19"
+  }
+}

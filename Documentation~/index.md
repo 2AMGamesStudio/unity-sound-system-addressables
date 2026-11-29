@@ -1,0 +1,13 @@
+# Optional Addressables integration
+
+Install `com.twoamgames.soundsystem.addressables` only when your project uses Unity Addressables. In a project configured for the package's UPM registry, open **Window > Package Management > Package Manager**, choose **Add package by name**, enter `com.twoamgames.soundsystem.addressables`, and select a version published by that registry. Its dependency installs core Sound System 1.0.0 automatically; core itself does not depend on Addressables. This repository has no published release tag yet, so a stable Git URL example cannot be verified. For repository development with local package folders and no registry, add both the core and integration folders to the project's manifest; use a published, pinned tag for a shipped game after one exists.
+
+Addressables projects must add the compatible Unity Addressables package (minimum 1.21.19), configure groups and content delivery, and mark audio assets addressable. The integration does not create or modify project Addressables settings automatically.
+
+Create an `AssetReferenceT<AudioClip>` or an **Addressable Audio Cue** with addressable clip references. `AddressableAudioPlayer.Play(reference, bus, options, delaySeconds)` returns a request with `Pending`, `Playing`, `Cancelled`, `Completed` and `Failed` states. Only the selected cue member is loaded. Invalid options and buses are checked before loading. `Cancel()` prevents a pending request from starting; if the load is already underway, its result is released when it completes.
+
+On accepted playback, the player keeps the loaded clip until the Sound System handle ends, is stopped, or the manager is disposed. Do not call `Addressables.Release` on the player-owned load yourself. Stopping with a fade retains the asset until the fade releases the playback slot. A failed load or pool admission releases the acquired operation immediately.
+
+For music replacement, use `AddressableAudioPlayer.PlayMusic(reference, bus, crossfadeSeconds, options)`. The current owned track remains audible while the new asset loads. After loading, the core music API admits the replacement only if a second pool source is available; otherwise the request fails and releases the loaded asset while preserving the current track.
+
+Keep startup memory low by loading only the requested clip. For frequently reused sounds, Addressables can be preloaded by the game and released by the same owner after all playback requests finish; this package's convenience methods acquire and release one operation per request. Do not release an operation owned by `AddressableAudioPlayer` yourself.
