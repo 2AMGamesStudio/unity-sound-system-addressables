@@ -2,19 +2,55 @@
 
 <p align="center"><img src="Documentation~/images/SoundSystemAddressablesOverview.webp" alt="2AM Games Sound System Addressables overview" width="800"></p>
 
-Optional integration for projects that already use Unity Addressables. In a project using the package's configured UPM registry, install `com.twoamgames.soundsystem.addressables` by package name and choose a version published by that registry. UPM resolves the matching core Sound System dependency automatically, so the released integration needs only one package entry. This repository does not yet publish a release tag; do not use an invented tag or moving branch as a stable dependency.
+Published by **2AM Games**.
 
-After installation, enable Unity Addressables, configure its groups and content build for the project, and mark audio assets as addressable. The integration does not create or modify project Addressables settings automatically. Pass an `AssetReferenceT<AudioClip>` or an Addressable Audio Cue to `AddressableAudioPlayer`; only the selected clip is loaded.
+On-demand audio playback for Unity Addressables, integrated with the 2AM Games Sound System.
 
-For local development without a registry, add both `com.twoamgames.soundsystem` and `com.twoamgames.soundsystem.addressables` to the consumer project's `Packages/manifest.json` as `file:` dependencies pointing to their repository roots. Each path is relative to `Packages/manifest.json` and should match that consumer's checkout layout. The repositories do not need a particular parent directory name or fixed sibling arrangement. Both entries are needed because the integration resolves its core dependency by package name.
+## Features
 
-`Play` returns an `AddressableAudioRequest` whose state is `Pending`, `Playing`, `Cancelled`, `Completed` or `Failed`. Call `Cancel()` to prevent a pending request from starting. A load already underway may finish, but its asset is released without playback if the request was cancelled. Invalid options and bus configuration are rejected before loading.
+- Load an `AudioClip` on demand from an `AssetReferenceT<AudioClip>` or an **Addressable Audio Cue**.
+- Let a cue select one valid clip reference; only that clip is loaded.
+- Track request states (`Pending`, `Playing`, `Cancelled`, `Completed`, `Failed`) and cancel a pending request. If loading is already underway, its result is released without playback when it completes.
+- Keep each acquired Addressables asset alive for its playback, then release it when playback ends or stops, loading or admission fails, a cancelled load completes, or the manager is disposed. Do not release a load owned by `AddressableAudioPlayer` yourself.
+- Replace music with `PlayMusic`. The current track continues while the replacement loads and remains if a second playback source is unavailable.
 
-The integration owns each load it acquires. It releases that load after playback is stopped or finishes, when admission fails, after a cancelled load completes, or when the manager is disposed. Do not call `Addressables.Release` on a load owned by this player. If the game preloads an asset for responsive playback, the game remains responsible for its own preload handle and may release it after its other users are done. Use `PlayMusic` for an Addressables music replacement; the current package-owned track continues until the replacement loads and a second music source is available.
+## Install
 
-Projects that only use direct `AudioClip` playback install the core package by itself and do not need Addressables configuration.
+Version `1.0.0` has not been published yet, so it is not available as a released package.
 
-See [Documentation~/index.md](Documentation~/index.md) for async playback, cancellation, cue assets and resource ownership.
+For local development, add both packages to the consuming project's `Packages/manifest.json` as `file:` dependencies:
+
+```json
+{
+  "dependencies": {
+    "com.twoamgames.soundsystem": "file:<relative-path-to-sound-system-package-root>",
+    "com.twoamgames.soundsystem.addressables": "file:<relative-path-to-addressables-package-root>"
+  }
+}
+```
+
+Replace each placeholder with the path from the manifest's containing `Packages/` directory to that package repository's root `package.json`. Adjust the paths independently to match the checkout layout; the repositories do not need a particular parent folder or fixed arrangement. Both entries are needed because Addressables depends on the core package by name. Projects that use only direct `AudioClip` playback need only the core Sound System package.
+
+## Get started
+
+Enable Unity Addressables, configure its groups and content build for your project, and mark the audio assets you want to load as addressable. The package does not create or modify project Addressables settings.
+
+Call `AddressableAudioPlayer.Play(reference, bus, options, delaySeconds)` with an `AssetReferenceT<AudioClip>`, or pass an `AddressableAudioCue` to select one of its valid clip references. A returned `AddressableAudioRequest` exposes the request state and supports cancellation.
+
+For music replacement, call `AddressableAudioPlayer.PlayMusic(reference, bus, crossfadeSeconds, options)`. It loads the new clip before asking the core Sound System to admit the replacement. If there is no second pool source, the request fails, releases the new asset, and leaves the current track playing.
+
+## Sample
+
+## Documentation
+
+- [User manual](Documentation~/index.md): setup, async playback, cancellation, cue assets, and resource ownership.
+- [Changelog](CHANGELOG.md)
+
+## Compatibility and license
+
+Requires Unity 2023.1 or later, Unity Addressables 1.21.19 or later, and Sound System 1.0.0.
+
+MIT licensed. See [LICENSE.md](LICENSE.md).
 
 ## Repository governance
 
